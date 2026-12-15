@@ -1,4 +1,6 @@
 import math
+import numpy as np
+from mysklearn import myutils
 
 class MySimpleLinearRegressionClassifier:
     """Represents a simple linear regression classifier that discretizes
@@ -366,7 +368,7 @@ class MyNaiveBayesClassifier:
         return predictions
 
 
-# need decision trees to make random forest 
+# need decision trees to make random forest, modified for forest 
 
 
 class MyDecisionTreeClassifier:
@@ -384,12 +386,13 @@ class MyDecisionTreeClassifier:
             https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html
         Terminology: instance = sample = row and attribute = feature = column
     """
-    def __init__(self):
+    def __init__(self, F=None):
         """Initializer for MyDecisionTreeClassifier.
         """
         self.X_train = None
         self.y_train = None
         self.tree = None
+        self.F = F
 
     def fit(self, X_train, y_train):
         """Fits a decision tree classifier to X_train and y_train using the TDIDT
@@ -418,7 +421,7 @@ class MyDecisionTreeClassifier:
         attribute_domains = myutils.get_attribute_dom(X_train, header)
         available_attributes = header.copy()
 
-        self.tree = myutils.tdidt(train, available_attributes, header, attribute_domains, len(train))
+        self.tree = myutils.tdidt(train, available_attributes, header, attribute_domains, len(train), self.F)
 
     def predict(self, X_test):
         """Makes predictions for test instances in X_test.
@@ -507,3 +510,59 @@ class MyDecisionTreeClassifier:
             file.write("\n".join(lines) + "\n")
         subprocess.run(["dot", "-Tpdf", dot_fname, "-o", pdf_fname], check=True)
     """
+
+
+class MyRandomForestClassifier:
+    """Creates a random forest classifier which is built from decision trees, minorly modified
+    implementation from previous PA 
+
+    """
+
+    def __init__(self, N, M, F, random_state=None):
+        if M > N:
+            raise ValueError("M is required to be greater than N or equal")
+        self.N = N
+        self.M = M
+        self.F = F
+        self.random_state = random_state
+        self.tree = []
+
+    def fit(self, X_train, y_train):
+        if self.random_state is not None:
+            np.random.seed(self.random_state)
+
+        n = len(X_train)
+        s_trees = []
+
+        for _ in range(self.N):
+            sample_idx = [np.random.randint(0,n) for _ in range(n)]
+            for_testing = set(sample_idx)
+            for_validation = [ i for i in range(n) if i not in for_testing]
+
+            X_sample = [X_train[i] for i in sample_idx]
+            y_sample = [y_train[i] for i in sample_idx]
+            X_val = [X_train[i] for i in for_validation]
+            y_val = [y_train[i] for i in for_validation]
+
+            tree = MyDecisionTreeClassifier(F=self.F)
+            tree.fit(X_sample, y_sample)
+
+            if len(X_val) > 0:
+                y_pred = tree.predict(X_val)
+                correct = sum(1 for p, t in zip(y_pred, y_val) if p == t)
+                accuracy = correct / len(y_val)
+            else:
+                accuracy = 0.0
+            s_trees.append((accuracy, tree))
+
+        s_trees.sort(key=lambda pair: pair[0], reverse=True)
+        self.tree = [tree for _, tree in s_trees[:self.M]]
+
+    def predict(self, X_test):
+        predictions = [tree.predict(X_test) for tree in self.trees]
+        y_predicted = []
+        for i in range(len(X_test)):
+            votes = [prediction[i] for prediction in predictions]
+            y_predicted.append(myutils.majority_vote(votes))
+        return y_predicted
+        

@@ -50,8 +50,14 @@ def same_class(instances):
     first_label = instances[0][-1]
     return all(row[-1] == first_label for row in instances)
 
-def tdidt(current_instances, available_attributes, header, attribute_domains, parent_size):
-    split_attribute = select_attribute(current_instances, available_attributes, header, attribute_domains)
+def tdidt(current_instances, available_attributes, header, attribute_domains, parent_size, F=None):
+    if F is None and F < len(available_attributes):
+        candidates = available_attributes.copy()
+        np.random.shuffle(candidates)
+        candidates = candidates[:F]
+    else:
+        candidates = available_attributes
+    split_attribute = select_attribute(current_instances, candidates, header, attribute_domains)
     available_attributes = available_attributes.copy()
     available_attributes.remove(split_attribute)
     tree = ["Attribute", split_attribute]
@@ -72,7 +78,7 @@ def tdidt(current_instances, available_attributes, header, attribute_domains, pa
             label = majority_vote([row[-1] for row in current_instances])
             return ["Leaf", label, len(current_instances), parent_size]
         else: 
-            subtree = tdidt(att_partition, available_attributes, header, attribute_domains, len(current_instances))
+            subtree = tdidt(att_partition, available_attributes, header, attribute_domains, len(current_instances), F)
             value_subtree.append(subtree)
         tree.append(value_subtree)
     return tree
