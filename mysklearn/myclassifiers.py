@@ -525,7 +525,8 @@ class MyRandomForestClassifier:
         self.M = M
         self.F = F
         self.random_state = random_state
-        self.tree = []
+        self.trees = []
+        self.validation_acc = []
 
     def fit(self, X_train, y_train):
         if self.random_state is not None:
@@ -556,7 +557,9 @@ class MyRandomForestClassifier:
             s_trees.append((accuracy, tree))
 
         s_trees.sort(key=lambda pair: pair[0], reverse=True)
-        self.tree = [tree for _, tree in s_trees[:self.M]]
+        top = s_trees[:self.M]
+        self.trees = [tree for _, tree in s_trees[:self.M]]
+        self.validation_acc = [acc for acc, _ in top]
 
     def predict(self, X_test):
         predictions = [tree.predict(X_test) for tree in self.trees]
