@@ -185,29 +185,6 @@ def cross_val_predict(X, y, classifier, n_splits=10, random_state=None, shuffle=
     
     return y_true_all, y_pred_all, mean_accuracy, mean_error_rate
 
-# BONUS function
-def stratified_kfold_split(X, y, n_splits=5, random_state=None, shuffle=False):
-    """Split dataset into stratified cross validation folds.
-
-    Args:
-        X(list of list of obj): The list of instances (samples).
-            The shape of X is (n_samples, n_features)
-        y(list of obj): The target y values (parallel to X).
-            The shape of y is n_samples
-        n_splits(int): Number of folds.
-        random_state(int): integer used for seeding a random number generator for reproducible results
-        shuffle(bool): whether or not to randomize the order of the instances before creating folds
-
-    Returns:
-        folds(list of 2-item tuples): The list of folds where each fold is defined as a 2-item tuple
-            The first item in the tuple is the list of training set indices for the fold
-            The second item in the tuple is the list of testing set indices for the fold
-
-    Notes:
-        Loosely based on sklearn's StratifiedKFold split():
-            https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html#sklearn.model_selection.StratifiedKFold
-    """
-    return [] # TODO: (BONUS) fix this
 
 def bootstrap_sample(X, y=None, n_samples=None, random_state=None):
     """Split dataset into bootstrapped training set and out of bag test set.
