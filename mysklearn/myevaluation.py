@@ -110,6 +110,57 @@ def kfold_split(X, n_splits=5, random_state=None, shuffle=False):
 
     return folds
 
+#to do random forest in notebook
+def stratified_kfold_split(X, y, n_splits=5, random_state=None, shuffle=False):
+    """Split dataset into stratified cross validation folds.
+
+    Args:
+        X(list of list of obj): The list of instances (samples).
+            The shape of X is (n_samples, n_features)
+        y(list of obj): The target y values (parallel to X).
+            The shape of y is n_samples
+        n_splits(int): Number of folds.
+        random_state(int): integer used for seeding a random number generator for reproducible results
+        shuffle(bool): whether or not to randomize the order of the instances before creating folds
+
+    Returns:
+        folds(list of 2-item tuples): The list of folds where each fold is defined as a 2-item tuple
+            The first item in the tuple is the list of training set indices for the fold
+            The second item in the tuple is the list of testing set indices for the fold
+
+    Notes:
+        Loosely based on sklearn's StratifiedKFold split():
+            https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html#sklearn.model_selection.StratifiedKFold
+    """
+    n_samples = len(X)
+
+
+    order = list(range(n_samples))
+    if shuffle: 
+        if random_state is not None:
+            np.random.seed(random_state)
+        order = [int(i) for i in np.random.permutation(n_samples)]
+
+    groups = {}
+    for i in order:
+        groups.setdefault(y[i], []).append(i)
+
+
+    test_folds = [[] for _ in range(n_splits)]
+    counter = 0
+    for label in groups: 
+        for idx in groups[label]:
+            test_folds[counter % n_splits].append(idx)
+            counter += 1
+
+    folds = []
+    for fold_i in range(n_splits):
+        test_idx = sorted(test_folds[fold_i])
+        test_set = set(test_idx)
+        train_idx = [ i for i in range(n_samples) if i not in test_set]
+        folds.append((train_idx, test_idx))
+    return folds
+
 def cross_val_predict(X, y, classifier, n_splits=10, random_state=None, shuffle=True): 
 
     folds = kfold_split(X, n_splits=n_splits, random_state=random_state, shuffle=shuffle)
