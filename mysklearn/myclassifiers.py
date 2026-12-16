@@ -562,7 +562,7 @@ class MyRandomForestClassifier:
         self.validation_acc = [acc for acc, _ in top]
 
     def predict(self, X_test):
-        predictions = [tree.predict(X_test) for tree in self.trees]
+        predictions = [tree.predict(X_test) for tree in self.tree]
         y_predicted = []
         for i in range(len(X_test)):
             votes = [prediction[i] for prediction in predictions]

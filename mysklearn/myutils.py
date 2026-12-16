@@ -51,7 +51,7 @@ def same_class(instances):
     return all(row[-1] == first_label for row in instances)
 
 def tdidt(current_instances, available_attributes, header, attribute_domains, parent_size, F=None):
-    if F is None and F < len(available_attributes):
+    if F is not None and F < len(available_attributes): #check
         candidates = available_attributes.copy()
         np.random.shuffle(candidates)
         candidates = candidates[:F]
