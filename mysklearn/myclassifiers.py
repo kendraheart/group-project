@@ -559,7 +559,7 @@ class MyRandomForestClassifier:
         self.tree = [tree for _, tree in s_trees[:self.M]]
 
     def predict(self, X_test):
-        predictions = [tree.predict(X_test) for tree in self.trees]
+        predictions = [tree.predict(X_test) for tree in self.tree]
         y_predicted = []
         for i in range(len(X_test)):
             votes = [prediction[i] for prediction in predictions]
